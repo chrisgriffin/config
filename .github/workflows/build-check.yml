@@ -25,6 +25,7 @@ jobs:
     with:
       node_version: "22"
       docs_only_paths: .github/CODEOWNERS
+      knip: true
       run: npm run verify
     secrets:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
