@@ -1,6 +1,7 @@
 // The build stub's `with:` block is the only place this repo turns the shared
-// Node CI's Knip step on; dropping the input leaves `npm run verify` green and
-// Knip silently off (#16). The workflow is read as text: no YAML dependency.
+// Node CI's Knip step on and sets its CLAUDE.md budget; dropping either input
+// leaves `npm run verify` green and that step silently off (#16, #21). The
+// workflow is read as text: no YAML dependency.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -71,4 +72,31 @@ test("a knip input outside the build job's with: block does not count", () => {
     "      knip: true\n      NODE_AUTH_TOKEN:",
   )
   assert.equal(buildWith(moved).knip, undefined)
+})
+
+test("the build job passes a numeric claude_md_budget to the shared Node CI", () => {
+  const budget = buildWith(WORKFLOW).claude_md_budget
+  assert.ok(budget, "the `build` job's with: block sets claude_md_budget")
+  assert.match(budget, /^[1-9]\d*$/, "claude_md_budget is a positive integer")
+})
+
+test("the check fails when the claude_md_budget input is dropped, commented or blank", () => {
+  const line = /^ {6}claude_md_budget: .*$/m
+  assert.match(WORKFLOW, line, "the fixture finds the line")
+  const without = WORKFLOW.replace(/^ {6}claude_md_budget: .*\n/m, "")
+  assert.equal(buildWith(without).claude_md_budget, undefined)
+  const commented = WORKFLOW.replace(line, '      # claude_md_budget: "1500"')
+  assert.equal(buildWith(commented).claude_md_budget, undefined)
+  const blank = WORKFLOW.replace(line, '      claude_md_budget: ""')
+  assert.doesNotMatch(buildWith(blank).claude_md_budget, /^[1-9]\d*$/)
+  const unquoted = WORKFLOW.replace(line, "      claude_md_budget: 1500")
+  assert.equal(buildWith(unquoted).claude_md_budget, "1500")
+})
+
+test("a claude_md_budget input outside the build job's with: block does not count", () => {
+  const moved = WORKFLOW.replace(/^ {6}claude_md_budget: .*\n/m, "").replace(
+    /^ {6}NODE_AUTH_TOKEN:/m,
+    '      claude_md_budget: "1500"\n      NODE_AUTH_TOKEN:',
+  )
+  assert.equal(buildWith(moved).claude_md_budget, undefined)
 })
