@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.4](https://github.com/chrisgriffin/config/compare/v1.0.3...v1.0.4) (2026-11-30)
+
+### Documentation
+
+- **claude:** take the fleet's shared CLAUDE.md shape ([95a6b41](https://github.com/chrisgriffin/config/commit/95a6b414f80caed945977e0fa30da2c7b3581b05))
+
 ## [1.0.3](https://github.com/chrisgriffin/config/compare/v1.0.2...v1.0.3) (2026-11-16)
 
 ### Bug Fixes

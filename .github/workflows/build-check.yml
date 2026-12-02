@@ -24,7 +24,11 @@ jobs:
     uses: chrisgriffin/workflows/.github/workflows/_reusable-node-ci.yml@v1
     with:
       node_version: "22"
+      # A ratchet (ops#1045): lower it as CLAUDE.md shrinks, never raise it
+      # without the inventory that justifies it.
+      claude_md_budget: "1500"
       docs_only_paths: .github/CODEOWNERS
+      knip: true
       run: npm run verify
     secrets:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
