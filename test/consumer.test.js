@@ -78,6 +78,21 @@ test("prettier: a hard-wrapped Markdown paragraph is joined onto one line (#28)"
   assert.equal(out, "One sentence wrapped by hand.\n")
 })
 
+test("prettier: CLAUDE.md and the fleet docs the shared CI hashes keep their wrapping (#28)", async () => {
+  for (const file of [
+    "CLAUDE.md",
+    "docs/adr/README.md",
+    "docs/architecture.md",
+    "docs/releasing.md",
+    "docs/testing.md",
+  ]) {
+    const options = await prettier.resolveConfig(join(dir, file))
+    assert.equal(options.proseWrap, "preserve", file)
+  }
+  const other = await prettier.resolveConfig(join(dir, "docs/other.md"))
+  assert.equal(other.proseWrap, "never")
+})
+
 test("eslint: recommended rules on JS and TS, typescript-eslint on TS only, Node globals", async () => {
   const results = await new ESLint({ cwd: dir }).lintFiles(["a.ts", "b.js"])
   const rules = Object.fromEntries(
