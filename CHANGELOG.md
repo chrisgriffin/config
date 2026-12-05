@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/chrisgriffin/config/compare/v1.0.5...v1.1.0) (2026-12-04)
+
+### Features
+
+- **prettier:** join each Markdown paragraph onto one line (proseWrap: never) ([be11cdd](https://github.com/chrisgriffin/config/commit/be11cdd21b2191ac0942dde53b48cf7f9a8c7ece))
+
+### Bug Fixes
+
+- **prettier:** keep CLAUDE.md and the hashed fleet docs wrapped ([47fb709](https://github.com/chrisgriffin/config/commit/47fb70974310fb5e3e55d16001ec9869cd0e876b))
+
+### Documentation
+
+- say proseWrap joins hand-wrapped paragraphs and reflows YAML ([#28](https://github.com/chrisgriffin/config/issues/28)) ([381c22b](https://github.com/chrisgriffin/config/commit/381c22b469fe42d269cac3e7eee663202f3281fc))
+
 ## [1.0.5](https://github.com/chrisgriffin/config/compare/v1.0.4...v1.0.5) (2026-12-01)
 
 ## [1.0.4](https://github.com/chrisgriffin/config/compare/v1.0.3...v1.0.4) (2026-11-30)

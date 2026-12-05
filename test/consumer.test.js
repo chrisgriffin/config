@@ -57,12 +57,40 @@ after(() => rmSync(dir, { recursive: true, force: true }))
 
 test("prettier: the fleet style, no semicolons and no parens on a lone arrow parameter", async () => {
   const options = await prettier.resolveConfig(join(dir, "a.js"))
-  assert.deepEqual(options, { arrowParens: "avoid", semi: false })
+  assert.deepEqual(options, {
+    arrowParens: "avoid",
+    proseWrap: "never",
+    semi: false,
+  })
   const out = await prettier.format("const f = (x) => x;\n", {
     ...options,
     parser: "babel",
   })
   assert.equal(out, "const f = x => x\n")
+})
+
+test("prettier: a hard-wrapped Markdown paragraph is joined onto one line (#28)", async () => {
+  const options = await prettier.resolveConfig(join(dir, "a.md"))
+  const out = await prettier.format("One sentence\nwrapped by hand.\n", {
+    ...options,
+    parser: "markdown",
+  })
+  assert.equal(out, "One sentence wrapped by hand.\n")
+})
+
+test("prettier: CLAUDE.md and the fleet docs the shared CI hashes keep their wrapping (#28)", async () => {
+  for (const file of [
+    "CLAUDE.md",
+    "docs/adr/README.md",
+    "docs/architecture.md",
+    "docs/releasing.md",
+    "docs/testing.md",
+  ]) {
+    const options = await prettier.resolveConfig(join(dir, file))
+    assert.equal(options.proseWrap, "preserve", file)
+  }
+  const other = await prettier.resolveConfig(join(dir, "docs/other.md"))
+  assert.equal(other.proseWrap, "never")
 })
 
 test("eslint: recommended rules on JS and TS, typescript-eslint on TS only, Node globals", async () => {
