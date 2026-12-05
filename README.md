@@ -18,7 +18,7 @@ In `package.json`:
 { "prettier": "@chrisgriffin/config/prettier" }
 ```
 
-No semicolons, no parentheses around a lone arrow-function parameter, and each Markdown paragraph on one line (`proseWrap: never`), so a hard line break typed inside a paragraph fails `prettier --check`. Everything else is Prettier's default.
+No semicolons, no parentheses around a lone arrow-function parameter, and each paragraph of prose on one line (`proseWrap: never`), so a Markdown paragraph wrapped by hand fails `prettier --check`. A Markdown hard break (two trailing spaces or a trailing `\`) is kept. The setting reflows YAML too: a folded block scalar (`>`) is joined onto one line. Everything else is Prettier's default.
 
 ## ESLint
 

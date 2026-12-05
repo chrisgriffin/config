@@ -4,7 +4,7 @@
 
 ## Overview
 
-The shared Prettier config leaves `proseWrap` at its default, `preserve`, so every Markdown paragraph keeps the line breaks its author typed and the fleet's docs are wrapped inconsistently. Setting `proseWrap: "never"` joins each paragraph onto one line, and `prettier --check` in each repo's verify gate then refuses a new hard break.
+The shared Prettier config leaves `proseWrap` at its default, `preserve`, so every Markdown paragraph keeps the line breaks its author typed and the fleet's docs are wrapped inconsistently. Setting `proseWrap: "never"` joins each paragraph onto one line, and `prettier --check` in each repo's verify gate then refuses a paragraph wrapped by hand; a Markdown hard break (two trailing spaces or a trailing `\`) is kept. The setting is not Markdown-only: Prettier also reflows YAML prose under it, joining a folded block scalar (`>`) onto one line.
 
 ## Success criteria
 
