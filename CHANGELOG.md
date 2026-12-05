@@ -1,5 +1,7 @@
 # Changelog
 
+## [1.1.1](https://github.com/chrisgriffin/config/compare/v1.1.0...v1.1.1) (2026-12-05)
+
 ## [1.1.0](https://github.com/chrisgriffin/config/compare/v1.0.5...v1.1.0) (2026-12-04)
 
 ### Features
