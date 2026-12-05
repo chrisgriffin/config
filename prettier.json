@@ -1,4 +1,17 @@
 {
   "arrowParens": "avoid",
-  "semi": false
+  "proseWrap": "never",
+  "semi": false,
+  "overrides": [
+    {
+      "files": [
+        "CLAUDE.md",
+        "docs/adr/README.md",
+        "docs/architecture.md",
+        "docs/releasing.md",
+        "docs/testing.md"
+      ],
+      "options": { "proseWrap": "preserve" }
+    }
+  ]
 }
