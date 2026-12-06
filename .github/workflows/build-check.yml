@@ -27,7 +27,6 @@ jobs:
       # A ratchet (ops#1045): lower it as CLAUDE.md shrinks, never raise it
       # without the inventory that justifies it.
       claude_md_budget: "1500"
-      docs_only_paths: .github/CODEOWNERS
       knip: true
       run: npm run verify
     secrets:
