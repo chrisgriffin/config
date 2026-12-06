@@ -1,7 +1,7 @@
-// `.github/CODEOWNERS` lists what waits for the owner (#33): the Evaluator
-// gate stub, the agent permissions and itself, each a literal path, and never
-// a catch-all. `build-check.yml` leaves it off
-// `docs_only_paths`, so this test runs on a PR that changes it.
+// `.github/CODEOWNERS` keeps the fleet's bootstrap rule, `* @chrisgriffin`
+// (#33): GitHub requests the owner's review on every PR, and no rule names
+// another owner. `build-check.yml` leaves it off `docs_only_paths`, so this
+// test runs on a PR that changes it.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -19,28 +19,6 @@ const rules = text =>
       const [pattern, ...owners] = line.split(/\s+/)
       return { pattern, owners }
     })
-
-// A pattern made only of `/` and `*` (`*`, `/**`, `**/*`, `/**/*`) matches
-// every path, so it puts the owner on every PR.
-const isCatchAll = pattern => /^[/*]+$/.test(pattern)
-
-// CODEOWNERS globs and git pathspecs disagree (`docs/*` is nested in one and
-// not the other), so a rule names a literal path, and matching is exact.
-const GLOB = /[*?[\]!\\]/
-
-const TRACKED = execFileSync("git", ["ls-files"], {
-  cwd: ROOT,
-  encoding: "utf8",
-})
-  .split("\n")
-  .filter(Boolean)
-
-const tracks = pattern => {
-  const path = pattern.replace(/^\//, "")
-  return path.endsWith("/")
-    ? TRACKED.some(f => f.startsWith(path))
-    : TRACKED.includes(path) || TRACKED.some(f => f.startsWith(`${path}/`))
-}
 
 // The value of `docs_only_paths:` in a workflow: a plain or quoted scalar, or
 // a block scalar's indented lines; empty when the key is absent.
@@ -78,11 +56,11 @@ const RULES = rules(
   readFileSync(new URL("../.github/CODEOWNERS", import.meta.url), "utf8"),
 )
 
-test("CODEOWNERS has rules and no catch-all", () => {
-  assert.ok(RULES.length > 0)
-  assert.deepEqual(
-    RULES.filter(r => isCatchAll(r.pattern)),
-    [],
+test("CODEOWNERS keeps the bootstrap rule `* @chrisgriffin`", () => {
+  assert.ok(
+    RULES.some(
+      r => r.pattern === "*" && r.owners.join(" ") === "@chrisgriffin",
+    ),
   )
 })
 
@@ -90,38 +68,6 @@ test("every rule is @chrisgriffin's alone", () => {
   for (const { pattern, owners } of RULES) {
     assert.deepEqual(owners, ["@chrisgriffin"], pattern)
   }
-})
-
-test("every form of a catch-all reads as one, and a path does not", () => {
-  for (const p of ["*", "/*", "**", "/**", "**/*", "/**/*", "/**/**"]) {
-    assert.ok(isCatchAll(p), p)
-  }
-  for (const p of ["/.github/CODEOWNERS", "/docs/", "*.js"]) {
-    assert.ok(!isCatchAll(p), p)
-  }
-})
-
-test("CODEOWNERS lists itself, the Evaluator gate stub and the agent permissions", () => {
-  const patterns = RULES.map(r => r.pattern)
-  assert.ok(patterns.includes("/.github/CODEOWNERS"))
-  assert.ok(patterns.includes("/.github/workflows/evaluator-gate.yml"))
-  assert.ok(patterns.includes("/.claude/settings.json"))
-})
-
-test("every rule is a literal tracked path, so a rename cannot drop a guard silently", () => {
-  for (const { pattern } of RULES) {
-    assert.doesNotMatch(pattern, GLOB, `${pattern} is a glob`)
-    assert.ok(tracks(pattern), `${pattern} matches no tracked file`)
-  }
-})
-
-test("a glob or an untracked path fails the literal-path rule", () => {
-  assert.match("docs/*", GLOB)
-  assert.match("/**/*.md", GLOB)
-  assert.ok(!tracks("/no-such-file"))
-  assert.ok(!tracks("/.github/CODEOWNER"))
-  assert.ok(tracks("/.github/"))
-  assert.ok(tracks("/.github"))
 })
 
 test("the parser reads a catch-all and a second owner the way the checks need", () => {
