@@ -64,6 +64,14 @@ test("CODEOWNERS keeps the bootstrap rule `* @chrisgriffin`", () => {
   )
 })
 
+test("#36 every CLAUDE.md, at any depth, is @chrisgriffin's", () => {
+  assert.ok(
+    RULES.some(
+      r => r.pattern === "CLAUDE.md" && r.owners.join(" ") === "@chrisgriffin",
+    ),
+  )
+})
+
 test("every rule is @chrisgriffin's alone", () => {
   for (const { pattern, owners } of RULES) {
     assert.deepEqual(owners, ["@chrisgriffin"], pattern)
