@@ -1,8 +1,9 @@
 name: Build Check
 
 # Thin trigger stub, the same one every repo in the fleet carries: the body is
-# chrisgriffin/workflows' _reusable-node-ci.yml at its `v1` tag. The `build`
-# job reports the `build / ci` check the branch ruleset requires.
+# chrisgriffin/workflows' _reusable-node-ci.yml at `develop`, so a merge to
+# that repo's `develop` is live here immediately. The `build` job reports the
+# `build / ci` check the branch ruleset requires.
 
 on:
   push:
@@ -21,7 +22,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: chrisgriffin/workflows/.github/workflows/_reusable-node-ci.yml@v1
+    uses: chrisgriffin/workflows/.github/workflows/_reusable-node-ci.yml@develop
     with:
       node_version: "22"
       # A ratchet (ops#1045): lower it as CLAUDE.md shrinks, never raise it
