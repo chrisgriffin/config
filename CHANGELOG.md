@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.2](https://github.com/chrisgriffin/config/compare/v1.1.1...v1.1.2) (2026-12-07)
+
+### Bug Fixes
+
+- **ci:** grant the evaluator gate checks: read ([3f55625](https://github.com/chrisgriffin/config/commit/3f556254069a590bf5d66c59a8875e413aa30161))
+- **ci:** the gate stub names the gate job's five grants ([3826e24](https://github.com/chrisgriffin/config/commit/3826e2447e17b94fba08bee0ab32fa62ed324c18))
+- **codeowners:** keep the bootstrap rule and pin it, withdrawing the narrowing ([f9158b8](https://github.com/chrisgriffin/config/commit/f9158b8945ec70f34e4c2640c785decced312590))
+
+### Documentation
+
+- **spec:** give the owner every CLAUDE.md in CODEOWNERS ([0c6453a](https://github.com/chrisgriffin/config/commit/0c6453a857e181c9cd6cf129fc2cf3fa5d39226e))
+
 ## [1.1.1](https://github.com/chrisgriffin/config/compare/v1.1.0...v1.1.1) (2026-12-05)
 
 ## [1.1.0](https://github.com/chrisgriffin/config/compare/v1.0.5...v1.1.0) (2026-12-04)
