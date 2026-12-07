@@ -1,6 +1,7 @@
 // Every stub calls its chrisgriffin/workflows body at `develop`, release-pr
-// passes only the secret its body declares there, and the gate stub listens
-// for the CI workflow this repo actually names (#37). The workflows are read
+// passes only the secret its body declares there, the gate stub passes the
+// loop App's secrets and no person's token (#42), and it listens for the CI
+// workflow this repo actually names (#37). The workflows are read
 // as text: no YAML dependency.
 import { test } from "node:test"
 import assert from "node:assert/strict"
@@ -128,6 +129,28 @@ test("an OPS_GH_TOKEN or TARGET_TOKEN line in release-pr fails the check", () =>
       `${line}\n${pad}# OPS_GH_TOKEN: \${{ secrets.OPS_GH_TOKEN }}`,
   )
   assert.deepEqual(passedSecrets(commented), ["RELEASE_PR_TOKEN"])
+})
+
+test("the gate stub passes the loop App's secrets and no person's token", () => {
+  assert.deepEqual(passedSecrets(read("evaluator-gate.yml")), [
+    "EVALUATOR_FIRE_TOKEN",
+    "AUTOFIX_FIRE_TOKEN",
+    "LOOP_APP_ID",
+    "LOOP_APP_PRIVATE_KEY",
+  ])
+})
+
+test("an OPS_GH_TOKEN or TARGET_TOKEN line in the gate stub fails the check", () => {
+  const text = read("evaluator-gate.yml")
+  const anchor = /^( +)LOOP_APP_PRIVATE_KEY: .*$/m
+  assert.match(text, anchor, "the fixture finds the line")
+  for (const secret of ["OPS_GH_TOKEN", "TARGET_TOKEN"]) {
+    const added = text.replace(
+      anchor,
+      (line, pad) => `${line}\n${pad}${secret}: \${{ secrets.${secret} }}`,
+    )
+    assert.ok(passedSecrets(added).includes(secret), `${secret} is caught`)
+  }
 })
 
 test("the gate stub's workflow_run names build-check.yml's name", () => {
