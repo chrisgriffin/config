@@ -28,26 +28,11 @@ function reusableRefs(text) {
     .map(([, body, ref]) => ({ body, ref }))
 }
 
-// The names of the secrets passed under a `secrets:` block, comments dropped.
-function passedSecrets(text) {
+// The lines indented under the first line `key` matches, blank and comment
+// lines dropped; null when no line matches.
+function blockUnder(text, key) {
   const lines = text.split("\n")
-  const start = lines.findIndex(line => /^\s+secrets:\s*$/.test(line))
-  if (start === -1) return []
-  const indent = lines[start].match(/^ */)[0].length
-  const names = []
-  for (const line of lines.slice(start + 1)) {
-    const trimmed = line.trim()
-    if (trimmed === "" || trimmed.startsWith("#")) continue
-    if (line.match(/^ */)[0].length <= indent) break
-    names.push(trimmed.split(":")[0].trim())
-  }
-  return names
-}
-
-// The `workflows:` list under `workflow_run:`, flow or block form.
-function workflowRunNames(text) {
-  const lines = text.split("\n")
-  const start = lines.findIndex(line => /^\s+workflow_run:\s*$/.test(line))
+  const start = lines.findIndex(line => key.test(line))
   if (start === -1) return null
   const indent = lines[start].match(/^ */)[0].length
   const body = []
@@ -57,6 +42,19 @@ function workflowRunNames(text) {
     if (line.match(/^ */)[0].length <= indent) break
     body.push(line)
   }
+  return body
+}
+
+// The names of the secrets passed under a `secrets:` block, comments dropped.
+function passedSecrets(text) {
+  const body = blockUnder(text, /^\s+secrets:\s*$/) ?? []
+  return body.map(line => line.trim().split(":")[0].trim())
+}
+
+// The `workflows:` list under `workflow_run:`, flow or block form.
+function workflowRunNames(text) {
+  const body = blockUnder(text, /^\s+workflow_run:\s*$/)
+  if (body === null) return null
   const at = body.findIndex(line => /^\s*workflows:/.test(line))
   if (at === -1) return null
   const unquote = s => s.trim().replace(/^(["'])(.*)\1$/, "$2")
@@ -72,6 +70,19 @@ function workflowRunNames(text) {
     names.push(unquote(item[1].replace(/\s+#.*$/, "")))
   }
   return names
+}
+
+// Adding an OPS_GH_TOKEN or a TARGET_TOKEN line after the line `anchor` finds
+// in `text` puts that secret in passedSecrets.
+function assertPersonTokensCaught(text, anchor) {
+  assert.match(text, anchor, "the fixture finds the line")
+  for (const secret of ["OPS_GH_TOKEN", "TARGET_TOKEN"]) {
+    const added = text.replace(
+      anchor,
+      (line, pad) => `${line}\n${pad}${secret}: \${{ secrets.${secret} }}`,
+    )
+    assert.ok(passedSecrets(added).includes(secret), `${secret} is caught`)
+  }
 }
 
 const nameOf = text => {
@@ -115,14 +126,7 @@ test("release-pr passes RELEASE_PR_TOKEN and nothing else", () => {
 test("an OPS_GH_TOKEN or TARGET_TOKEN line in release-pr fails the check", () => {
   const text = read("release-pr.yml")
   const anchor = /^( +)RELEASE_PR_TOKEN: .*$/m
-  assert.match(text, anchor, "the fixture finds the line")
-  for (const secret of ["OPS_GH_TOKEN", "TARGET_TOKEN"]) {
-    const added = text.replace(
-      anchor,
-      (line, pad) => `${line}\n${pad}${secret}: \${{ secrets.${secret} }}`,
-    )
-    assert.ok(passedSecrets(added).includes(secret), `${secret} is caught`)
-  }
+  assertPersonTokensCaught(text, anchor)
   const commented = text.replace(
     anchor,
     (line, pad) =>
@@ -143,14 +147,7 @@ test("the gate stub passes the loop App's secrets and no person's token", () => 
 test("an OPS_GH_TOKEN or TARGET_TOKEN line in the gate stub fails the check", () => {
   const text = read("evaluator-gate.yml")
   const anchor = /^( +)LOOP_APP_PRIVATE_KEY: .*$/m
-  assert.match(text, anchor, "the fixture finds the line")
-  for (const secret of ["OPS_GH_TOKEN", "TARGET_TOKEN"]) {
-    const added = text.replace(
-      anchor,
-      (line, pad) => `${line}\n${pad}${secret}: \${{ secrets.${secret} }}`,
-    )
-    assert.ok(passedSecrets(added).includes(secret), `${secret} is caught`)
-  }
+  assertPersonTokensCaught(text, anchor)
 })
 
 test("the gate stub's workflow_run names build-check.yml's name", () => {
