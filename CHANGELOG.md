@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/chrisgriffin/config/compare/v1.1.3...v1.1.4) (2026-12-26)
+
+### Documentation
+
+- say the README's opening is about the repos that install the configs ([515ace9](https://github.com/chrisgriffin/config/commit/515ace9c55d86ef324088fd9cdecc65d33537b0b))
+- say the repos that install these configs, not every repo ([1bc697a](https://github.com/chrisgriffin/config/commit/1bc697a377c669599614110721265e762f2bec37))
+
 ## [1.1.3](https://github.com/chrisgriffin/config/compare/v1.1.2...v1.1.3) (2026-12-25)
 
 ### Documentation
