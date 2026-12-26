@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/chrisgriffin/config/compare/v1.1.2...v1.1.3) (2026-12-25)
+
+### Documentation
+
+- **claude:** point the fleet rules at the laid docs that now hold them ([63f6ee5](https://github.com/chrisgriffin/config/commit/63f6ee58078f468244cb90dd8c264f7f489a7e4d))
+- **spec:** point the fleet rules at the docs that now hold them ([3cec21d](https://github.com/chrisgriffin/config/commit/3cec21d14110bf0642e56f93f6414625bde44d8a))
+
 ## [1.1.2](https://github.com/chrisgriffin/config/compare/v1.1.1...v1.1.2) (2026-12-07)
 
 ### Bug Fixes
