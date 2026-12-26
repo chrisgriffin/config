@@ -1,7 +1,7 @@
 # Claude Instructions — config
 
-Shared Prettier, ESLint and TypeScript configs that every repo in the fleet
-installs as `github:chrisgriffin/config#v1`.
+Shared Prettier, ESLint and TypeScript configs that fleet repos install as
+`github:chrisgriffin/config#v1`.
 How it works, for a person: [`README.md`](README.md).
 
 The fleet rules (spec, branch, commit, PR, and how a CI stub on [chrisgriffin/workflows](https://github.com/chrisgriffin/workflows) couples to check names and rulesets) are the fleet's shared `build.md`, `README.md` and `issue-filing.md`, laid as `.agents/` where the build loop runs; this file never restates them.
@@ -18,5 +18,5 @@ rolling `release/next` PR, and merging it cuts the release; never hand-bump
 
 ## Repo rules
 
-- A change here reaches every repo on its next `npm update`, so a stricter
-  rule is a change to all of them.
+- A change here reaches every repo that installs it on its next `npm update`,
+  so a stricter rule is a change to all of them.
