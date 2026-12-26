@@ -52,4 +52,4 @@ The base turns on `strict` and `isolatedModules`, targets ES2022, and sets the i
 
 ## Changing a config
 
-A change here reaches every repo on its next update, so a stricter rule is a change to all of them. `npm run verify` checks each config from a throwaway consumer, the way a repo resolves it.
+A change here reaches every repo that installs it on its next update, so a stricter rule is a change to all of them. `npm run verify` checks each config from a throwaway consumer, the way a repo resolves it.
