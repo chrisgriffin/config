@@ -1,6 +1,6 @@
 # config
 
-Shared Prettier, ESLint and TypeScript configs for the repos in this fleet. Each repo installs this one as a git dependency pinned to the floating `v1` tag and extends what it needs, so a style or rule is decided once, here.
+Shared Prettier, ESLint and TypeScript configs for the fleet repos that install them. Each of those repos installs this one as a git dependency pinned to the floating `v1` tag and extends what it needs, so a style or rule is decided once, here.
 
 ## Install
 
@@ -48,7 +48,7 @@ In `tsconfig.json`, extend the base and set what is the repo's own: `module`, `m
 }
 ```
 
-The base turns on `strict` and `isolatedModules`, targets ES2022, and sets the interop options every repo here already used.
+The base turns on `strict` and `isolatedModules`, targets ES2022, and sets the interop options the repos that install it already used.
 
 ## Changing a config
 
