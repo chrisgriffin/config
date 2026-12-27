@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/chrisgriffin/config/compare/v1.1.3...v1.2.0) (2026-12-26)
+
+### Features
+
+- name the package cg-config ([0d9f097](https://github.com/chrisgriffin/config/commit/0d9f09796bdd3d8e9e6ca6cbfaca193ed7a63b6e))
+- publish the package to npm on release ([5b865ce](https://github.com/chrisgriffin/config/commit/5b865ce78f64034526709b417d8f95cb677e2191))
+
+### Documentation
+
+- say the README's opening is about the repos that install the configs ([515ace9](https://github.com/chrisgriffin/config/commit/515ace9c55d86ef324088fd9cdecc65d33537b0b))
+- say the repos that install these configs, not every repo ([1bc697a](https://github.com/chrisgriffin/config/commit/1bc697a377c669599614110721265e762f2bec37))
+- **spec:** publish @chrisgriffin/config to npm ([23c140d](https://github.com/chrisgriffin/config/commit/23c140d18c81a12869eb0a6799627019ebc6ed55))
+
 ## [1.1.3](https://github.com/chrisgriffin/config/compare/v1.1.2...v1.1.3) (2026-12-25)
 
 ### Documentation
