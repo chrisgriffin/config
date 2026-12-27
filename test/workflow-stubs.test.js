@@ -118,6 +118,7 @@ test("a release publishes to npm with provenance, and can be run again by hand",
   assert.deepEqual(pairsUnder(text, "with"), {
     floating_major_tag: "true",
     npm_registry_url: "https://registry.npmjs.org",
+    npm_scope: '""',
     npm_provenance: "true",
   })
   assert.deepEqual(pairsUnder(text, "permissions"), {

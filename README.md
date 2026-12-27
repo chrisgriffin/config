@@ -5,19 +5,25 @@ Shared Prettier, ESLint and TypeScript configs. A repo installs this package and
 ## Install
 
 ```sh
-npm install --save-dev @chrisgriffin/config
+npm install --save-dev cg-config
 ```
 
-The lockfile pins the version, so a repo picks up a new release with `npm update @chrisgriffin/config`.
+The lockfile pins the version, so a repo picks up a new release with `npm update cg-config`.
 
-`github:chrisgriffin/config#v1` installs the same files from GitHub, for a repo that has not moved to npm yet. `v1` moves with every `1.x` release. npm 12 refuses it unless the repo's `.npmrc` sets `allow-git=root`.
+## Moving from the GitHub install
+
+A repo that lists `"@chrisgriffin/config": "github:chrisgriffin/config#v1"` keeps working as it is. `v1` moves with every `1.x` release, and npm 12 refuses it unless the repo's `.npmrc` sets `allow-git=root`. To move:
+
+1. Run `npm uninstall @chrisgriffin/config`, then the install above.
+2. Change every `@chrisgriffin/config/…` to `cg-config/…`: the `prettier` line in `package.json`, the import in `eslint.config.mjs` and the `extends` in `tsconfig.json`.
+3. Remove `allow-git` from `.npmrc` if nothing else comes from git.
 
 ## Prettier
 
 In `package.json`:
 
 ```json
-{ "prettier": "@chrisgriffin/config/prettier" }
+{ "prettier": "cg-config/prettier" }
 ```
 
 No semicolons, no parentheses around a lone arrow-function parameter, and each paragraph of prose on one line (`proseWrap: never`), so a Markdown paragraph wrapped by hand fails `prettier --check`. A Markdown hard break (two trailing spaces or a trailing `\`) is kept. The setting reflows YAML too: a folded block scalar (`>`) is joined onto one line. Two kinds of file keep their wrapping (`preserve`), because the shared CI checks them line by line: `CLAUDE.md`, whose lines are capped at 400 characters, and the fleet docs whose fixed blocks are hashed against the operator's wrapped templates (`docs/adr/README.md`, `docs/architecture.md`, `docs/releasing.md`, `docs/testing.md`). Everything else is Prettier's default.
@@ -27,7 +33,7 @@ No semicolons, no parentheses around a lone arrow-function parameter, and each p
 In `eslint.config.mjs`, spread the base first and add the repo's own files, globals and rules after it:
 
 ```js
-import base from "@chrisgriffin/config/eslint"
+import base from "cg-config/eslint"
 import globals from "globals"
 
 export default [
@@ -44,7 +50,7 @@ In `tsconfig.json`, extend the base and set what is the repo's own: `module`, `m
 
 ```json
 {
-  "extends": "@chrisgriffin/config/tsconfig.json",
+  "extends": "cg-config/tsconfig.json",
   "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext" },
   "include": ["src"]
 }

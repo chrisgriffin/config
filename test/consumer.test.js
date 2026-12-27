@@ -1,9 +1,16 @@
 // Each config is checked the way a repo uses it: from a throwaway consumer
 // that installs the package npm would publish, so its file list, dependencies
-// and `exports` map are what resolve `@chrisgriffin/config/<name>`.
+// and `exports` map are what resolve `cg-config/<name>`.
 import { test, before, after } from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { createRequire } from "node:module"
 import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -26,19 +33,19 @@ before(() => {
     "package.json",
     JSON.stringify({
       type: "module",
-      prettier: "@chrisgriffin/config/prettier",
+      prettier: "cg-config/prettier",
     }),
   )
   write(
     "eslint.config.js",
-    'import base from "@chrisgriffin/config/eslint"\n\nexport default [...base]\n',
+    'import base from "cg-config/eslint"\n\nexport default [...base]\n',
   )
   write("a.ts", "const unused: number = 1\nexport const cwd = process.cwd()\n")
   write("b.js", "const unused = 1\nexport const home = process.env.HOME\n")
   write(
     "tsconfig.json",
     JSON.stringify({
-      extends: "@chrisgriffin/config/tsconfig.json",
+      extends: "cg-config/tsconfig.json",
       compilerOptions: {
         noEmit: true,
         module: "NodeNext",
@@ -50,7 +57,16 @@ before(() => {
   write("c.ts", "export function id(x) {\n  return x\n}\n")
   npm("pack", ROOT)
   const tarball = readdirSync(dir).find(name => name.endsWith(".tgz"))
-  npm("install", `./${tarball}`, "--prefer-offline", "--no-audit", "--no-fund")
+  // The second is how a repo on the git install lists it: under the name the
+  // package had before it was on npm.
+  npm(
+    "install",
+    `./${tarball}`,
+    `@chrisgriffin/config@file:./${tarball}`,
+    "--prefer-offline",
+    "--no-audit",
+    "--no-fund",
+  )
 })
 
 after(() => rmSync(dir, { recursive: true, force: true }))
@@ -116,4 +132,18 @@ test("tsconfig: extending it turns on strict type checking", () => {
   })
   assert.notEqual(run.status, 0)
   assert.match(run.stdout, /c\.ts\(1,\d+\): error TS7006/)
+})
+
+test("#60 a repo that lists the package as @chrisgriffin/config still resolves all three", () => {
+  const { resolve } = createRequire(join(dir, "package.json"))
+  for (const [name, file] of [
+    ["prettier", "prettier.json"],
+    ["eslint", "eslint.js"],
+    ["tsconfig.json", "tsconfig.json"],
+  ]) {
+    assert.equal(
+      resolve(`@chrisgriffin/config/${name}`),
+      join(realpathSync(dir), "node_modules", "@chrisgriffin", "config", file),
+    )
+  }
 })
