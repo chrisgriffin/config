@@ -1,15 +1,9 @@
 // Each config is checked the way a repo uses it: from a throwaway consumer
-// whose node_modules holds this repo under its package name, so the
-// `exports` map is what resolves `@chrisgriffin/config/<name>`.
+// that installs the package npm would publish, so its file list, dependencies
+// and `exports` map are what resolve `@chrisgriffin/config/<name>`.
 import { test, before, after } from "node:test"
 import assert from "node:assert/strict"
-import {
-  mkdtempSync,
-  mkdirSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs"
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -20,10 +14,13 @@ import { ESLint } from "eslint"
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
 let dir
 
+const npm = (...args) => {
+  const run = spawnSync("npm", args, { cwd: dir, encoding: "utf8" })
+  assert.equal(run.status, 0, run.stderr)
+}
+
 before(() => {
   dir = mkdtempSync(join(tmpdir(), "config-consumer-"))
-  mkdirSync(join(dir, "node_modules", "@chrisgriffin"), { recursive: true })
-  symlinkSync(ROOT, join(dir, "node_modules", "@chrisgriffin", "config"), "dir")
   const write = (name, text) => writeFileSync(join(dir, name), text)
   write(
     "package.json",
@@ -51,6 +48,9 @@ before(() => {
     }),
   )
   write("c.ts", "export function id(x) {\n  return x\n}\n")
+  npm("pack", ROOT)
+  const tarball = readdirSync(dir).find(name => name.endsWith(".tgz"))
+  npm("install", `./${tarball}`, "--prefer-offline", "--no-audit", "--no-fund")
 })
 
 after(() => rmSync(dir, { recursive: true, force: true }))

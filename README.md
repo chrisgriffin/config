@@ -1,14 +1,16 @@
 # config
 
-Shared Prettier, ESLint and TypeScript configs for the fleet repos that install them. Each of those repos installs this one as a git dependency pinned to the floating `v1` tag and extends what it needs, so a style or rule is decided once, here.
+Shared Prettier, ESLint and TypeScript configs. A repo installs this package and extends what it needs, so a style or rule is decided once, here.
 
 ## Install
 
 ```sh
-npm install --save-dev github:chrisgriffin/config#v1
+npm install --save-dev @chrisgriffin/config
 ```
 
-`v1` moves with every `1.x` release. The lockfile pins the commit, so a repo picks up a new release with `npm update @chrisgriffin/config`.
+The lockfile pins the version, so a repo picks up a new release with `npm update @chrisgriffin/config`.
+
+`github:chrisgriffin/config#v1` installs the same files from GitHub, for a repo that has not moved to npm yet. `v1` moves with every `1.x` release. npm 12 refuses it unless the repo's `.npmrc` sets `allow-git=root`.
 
 ## Prettier
 
@@ -52,4 +54,6 @@ The base turns on `strict` and `isolatedModules`, targets ES2022, and sets the i
 
 ## Changing a config
 
-A change here reaches every repo that installs it on its next update, so a stricter rule is a change to all of them. `npm run verify` checks each config from a throwaway consumer, the way a repo resolves it.
+A change here reaches every repo that installs it on its next update, so a stricter rule is a change to all of them. `npm run verify` packs the package, installs it in a throwaway project and checks each config from there.
+
+Merging the `release/next` pull request into `main` cuts the GitHub Release, moves `v1` and publishes to npm. If only the publish fails, run the Create GitHub Release workflow by hand on `main`.
