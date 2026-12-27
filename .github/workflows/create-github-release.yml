@@ -4,20 +4,31 @@ name: Create GitHub Release
 # chrisgriffin/workflows' _reusable-create-github-release.yml at `develop`,
 # so a merge to that repo's `develop` is live here immediately. When the
 # `release/next` PR merges into main it tags the merge commit `vX.Y.Z` and
-# moves the floating `vX` tag onto it, which is the ref every repo's
-# `github:chrisgriffin/config#v1` dependency resolves. Nothing to build or
-# publish: the configs are the release.
+# moves the floating `vX` tag onto it, which is the ref a repo that installs
+# `github:chrisgriffin/config#v1` resolves. Right after, it publishes the
+# package to the public npm registry as cg-config, with the NPM_TOKEN secret
+# and provenance (the run's ID token signs it). Run by hand on main, it
+# publishes main's version again, skipped if npm has it: the retry for a
+# publish that failed.
 
 on:
   pull_request:
     types: [closed]
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   release:
-    if: github.event.pull_request.merged == true
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     permissions:
       contents: write
+      id-token: write
     uses: chrisgriffin/workflows/.github/workflows/_reusable-create-github-release.yml@develop
     with:
       floating_major_tag: true
+      npm_registry_url: https://registry.npmjs.org
+      npm_scope: ""
+      npm_provenance: true
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

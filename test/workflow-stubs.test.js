@@ -1,6 +1,6 @@
 // Every stub calls its chrisgriffin/workflows body at `develop`, and
 // release-pr passes only the secret its body declares there, no person's
-// token (#42). The workflows are read as text: no YAML dependency.
+// token (#42), and the release stub publishes to npm (#60). The workflows are read as text: no YAML dependency.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
@@ -100,4 +100,34 @@ test("an OPS_GH_TOKEN or TARGET_TOKEN line in release-pr fails the check", () =>
       `${line}\n${pad}# OPS_GH_TOKEN: \${{ secrets.OPS_GH_TOKEN }}`,
   )
   assert.deepEqual(passedSecrets(commented), ["RELEASE_PR_TOKEN"])
+})
+
+// The `key: value` lines indented under `key:`, comments dropped.
+function pairsUnder(text, key) {
+  const body = blockUnder(text, new RegExp(`^\\s+${key}:\\s*$`)) ?? []
+  return Object.fromEntries(
+    body.map(line => {
+      const [name, ...value] = line.trim().split(":")
+      return [name, value.join(":").trim()]
+    }),
+  )
+}
+
+test("a release publishes to npm with provenance, and can be run again by hand", () => {
+  const text = read("create-github-release.yml")
+  assert.deepEqual(pairsUnder(text, "with"), {
+    floating_major_tag: "true",
+    npm_registry_url: "https://registry.npmjs.org",
+    npm_scope: '""',
+    npm_provenance: "true",
+  })
+  assert.deepEqual(pairsUnder(text, "permissions"), {
+    contents: "write",
+    "id-token": "write",
+  })
+  assert.deepEqual(pairsUnder(text, "secrets"), {
+    NPM_TOKEN: "${{ secrets.NPM_TOKEN }}",
+  })
+  assert.match(text, /^ {2}workflow_dispatch:$/m)
+  assert.match(text, /github\.event_name == 'workflow_dispatch' \|\|/)
 })
