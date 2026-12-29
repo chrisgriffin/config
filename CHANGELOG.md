@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0](https://github.com/chrisgriffin/config/compare/v1.2.0...v1.3.0) (2026-12-28)
+
+### Features
+
+- name the package @chrisgriffinio/config ([1f2695d](https://github.com/chrisgriffin/config/commit/1f2695d79aec421ded4b389461b7cac5dbf85e8b))
+
+### Documentation
+
+- **spec:** publish the configs as @chrisgriffinio/config ([fd53f89](https://github.com/chrisgriffin/config/commit/fd53f89627987130a27643ef0dd48d748e81e56f))
+
 ## [1.2.0](https://github.com/chrisgriffin/config/compare/v1.1.3...v1.2.0) (2026-12-26)
 
 ### Features

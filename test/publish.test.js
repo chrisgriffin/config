@@ -12,7 +12,7 @@ const PKG = JSON.parse(
 )
 
 test("the package can be published, publicly, to npm", () => {
-  assert.equal(PKG.name, "cg-config")
+  assert.equal(PKG.name, "@chrisgriffinio/config")
   assert.notEqual(PKG.private, true)
   assert.deepEqual(PKG.publishConfig, {
     access: "public",

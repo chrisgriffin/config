@@ -1,6 +1,6 @@
 {
-  "name": "cg-config",
-  "version": "1.2.0",
+  "name": "@chrisgriffinio/config",
+  "version": "1.3.0",
   "description": "Shared Prettier, ESLint and TypeScript configs.",
   "license": "MIT",
   "repository": {
