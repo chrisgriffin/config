@@ -1,6 +1,6 @@
 // Each config is checked the way a repo uses it: from a throwaway consumer
 // that installs the package npm would publish, so its file list, dependencies
-// and `exports` map are what resolve `cg-config/<name>`.
+// and `exports` map are what resolve `@chrisgriffinio/config/<name>`.
 import { test, before, after } from "node:test"
 import assert from "node:assert/strict"
 import {
@@ -33,19 +33,19 @@ before(() => {
     "package.json",
     JSON.stringify({
       type: "module",
-      prettier: "cg-config/prettier",
+      prettier: "@chrisgriffinio/config/prettier",
     }),
   )
   write(
     "eslint.config.js",
-    'import base from "cg-config/eslint"\n\nexport default [...base]\n',
+    'import base from "@chrisgriffinio/config/eslint"\n\nexport default [...base]\n',
   )
   write("a.ts", "const unused: number = 1\nexport const cwd = process.cwd()\n")
   write("b.js", "const unused = 1\nexport const home = process.env.HOME\n")
   write(
     "tsconfig.json",
     JSON.stringify({
-      extends: "cg-config/tsconfig.json",
+      extends: "@chrisgriffinio/config/tsconfig.json",
       compilerOptions: {
         noEmit: true,
         module: "NodeNext",

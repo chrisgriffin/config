@@ -6,10 +6,10 @@ name: Create GitHub Release
 # `release/next` PR merges into main it tags the merge commit `vX.Y.Z` and
 # moves the floating `vX` tag onto it, which is the ref a repo that installs
 # `github:chrisgriffin/config#v1` resolves. Right after, it publishes the
-# package to the public npm registry as cg-config, with the NPM_TOKEN secret
-# and provenance (the run's ID token signs it). Run by hand on main, it
-# publishes main's version again, skipped if npm has it: the retry for a
-# publish that failed.
+# package to the public npm registry as @chrisgriffinio/config, with the
+# NPM_TOKEN secret and provenance (the run's ID token signs it). Run by hand
+# on main, it publishes main's version again, skipped if npm has it: the
+# retry for a publish that failed.
 
 on:
   pull_request:
@@ -28,7 +28,7 @@ jobs:
     with:
       floating_major_tag: true
       npm_registry_url: https://registry.npmjs.org
-      npm_scope: ""
+      npm_scope: "@chrisgriffinio"
       npm_provenance: true
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
