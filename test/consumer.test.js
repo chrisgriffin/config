@@ -42,6 +42,7 @@ before(() => {
   )
   write("a.ts", "const unused: number = 1\nexport const cwd = process.cwd()\n")
   write("b.js", "const unused = 1\nexport const home = process.env.HOME\n")
+  write("d.cjs", "const unused = 1\nif (!process.env.CI) return\n")
   write(
     "tsconfig.json",
     JSON.stringify({
@@ -119,6 +120,19 @@ test("eslint: recommended rules on JS and TS, typescript-eslint on TS only, Node
   )
   assert.deepEqual(rules["a.ts"], ["@typescript-eslint/no-unused-vars"])
   assert.deepEqual(rules["b.js"], ["no-unused-vars"])
+})
+
+test("#70 eslint: a .cjs file is parsed as CommonJS, every other file as an ES module", async () => {
+  const eslint = new ESLint({ cwd: dir })
+  const [cjs] = await eslint.lintFiles(["d.cjs"])
+  assert.deepEqual(
+    cjs.messages.map(m => m.ruleId ?? m.message),
+    ["no-unused-vars"],
+  )
+  for (const ext of ["js", "mjs", "ts", "tsx", "mts", "cts"]) {
+    const config = await eslint.calculateConfigForFile(`x.${ext}`)
+    assert.equal(config.languageOptions.sourceType, "module", ext)
+  }
 })
 
 test("tsconfig: extending it turns on strict type checking", () => {
